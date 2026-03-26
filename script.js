@@ -1,4 +1,4 @@
-const API = "http://localhost:5000/api/expenses";
+const API = "https://expense-tracker-backend-65cj.onrender.com/api/expenses";
 
 let pieChart, barChart;
 
@@ -20,15 +20,14 @@ async function addExpense() {
       body: JSON.stringify({ title, amount, category })
     });
 
-    // clear inputs
     document.getElementById("title").value = "";
     document.getElementById("amount").value = "";
     document.getElementById("category").value = "";
 
     loadExpenses();
   } catch (err) {
+    alert("Server error");
     console.error(err);
-    alert("Error adding expense");
   }
 }
 
@@ -48,11 +47,9 @@ async function loadExpenses() {
     data.forEach(e => {
       total += Number(e.amount);
 
-      // category mapping
       const cat = e.category || "Other";
       map[cat] = (map[cat] || 0) + Number(e.amount);
 
-      // 🧾 create item
       const li = document.createElement("li");
 
       li.innerHTML = `
@@ -71,7 +68,7 @@ async function loadExpenses() {
     renderCharts(map);
 
   } catch (err) {
-    console.error(err);
+    console.error("Fetch error:", err);
   }
 }
 
@@ -124,9 +121,16 @@ function renderCharts(map) {
         data: values,
         backgroundColor: "#3b82f6"
       }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          display: false
+        }
+      }
     }
   });
 }
 
-// 🚀 INIT
 window.onload = loadExpenses;
